@@ -180,7 +180,7 @@ class AgendaController extends Controller {
 
         $citasConcluidasPosteriores = CitaPaciente::where('paciente_id', $nuevaSesion["pacienteId"])
           ->where('cita_estado_id', 4)
-          ->where('doctor_id', $request->doctor_id) 
+          ->where('doctor_id', $doctorContextoId)
           ->where('fecha', '>=', $nuevaSesion["fechaNva"])
           ->exists();
 
@@ -209,8 +209,8 @@ class AgendaController extends Controller {
 
   public function updateCita(Request $request){
 
-    $citaPaciente = CitaPaciente::findOrFail($request->citaId);
-    $this->assertPuedeAdministrarCita($citaPaciente); // usa el doctor_id actual de la cita, antes de cualquier cambio
+    $sesion = CitaPaciente::findOrFail($request->sesionId);
+    $this->assertPuedeAdministrarCita($sesion); // usa el doctor_id actual de la cita, antes de cualquier cambio
 
     // 4 = concluido: esto nunca se permite desde este endpoint, solo desde
     // el flujo de atencion (CitaController::cerrarCita)... el mensaje se deja
@@ -222,11 +222,9 @@ class AgendaController extends Controller {
 
       return $userAlert;
     }
-
-    $sesion = CitaPaciente::findOrFail($request->sesionId);
-
+    
     // nadie reprograma/cancela una cita que no le pertenece
-    $this->assertPuedeAdministrarCita($sesion);
+    //$this->assertPuedeAdministrarCita($sesion);
 
     if ($sesion->cita_estado_id == 4){
       $userAlert = ['titulo' => '¡Aviso!', 'mensaje' => '<h4><b>Aviso</b>: La cita que intenta modificar ya ha sido concluida por parte del personal Medico, por lo que ya no es posible realizar modificaciones</h4>', 'icono' => 'warning', 'operacion' => '', 'background' => ''];
@@ -236,7 +234,7 @@ class AgendaController extends Controller {
 
     $citasConcluidasPosteriores = CitaPaciente::where('paciente_id', $sesion->paciente_id)
       ->where('cita_estado_id', 4)
-      ->where('doctor_id', $request->doctor_id)  
+      ->where('doctor_id', $sesion->doctor_id)
       ->whereNotIn('id', [$sesion->id])
       ->where('fecha', '>=', $request->fecha)
       ->exists();

@@ -510,9 +510,10 @@ document.getElementById("validar-guardar").addEventListener("click", function(ev
     }
 
     var url = '/citas/insert';
-    
-    this.disabled = true;
-    
+    var botonGuardar = this;
+
+    botonGuardar.disabled = true;
+
     const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
     var data = {
@@ -525,16 +526,31 @@ document.getElementById("validar-guardar").addEventListener("click", function(ev
         method: 'POST',
         body: JSON.stringify(data),
         headers:{
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Accept': 'application/json' 
         }
       })
-      .then(res => res.text())
-      .catch(error => console.error('Error: ', error))
-      .then(response => sesionesAgendadasAviso(response) );
+      .then(function(res){
+        return res.json()
+          .catch(function(){ return {}; })
+          .then(function(body){ return { ok: res.ok, status: res.status, body: body }; });
+      })
+      .then(function(r){
+        if (r.ok) {
+          sesionesAgendadasAviso(r.body);
+        } else {
+          sesionesAgendadasError(r.status, r.body);
+          botonGuardar.disabled = false; 
+        }
+      })
+      .catch(function(error){
+        console.error('Error: ', error);
+        sesionesAgendadasError(0, {});
+        botonGuardar.disabled = false;
+      });
 });
 
-function sesionesAgendadasAviso(response){
-  var convertResponse = JSON.parse(response);
+function sesionesAgendadasAviso(convertResponse){
   calendar.refetchEvents();
   
   var divAlert = document.getElementById("userAlertNuevas");
@@ -543,6 +559,28 @@ function sesionesAgendadasAviso(response){
 
   document.getElementById("campos-nva-sesion").disabled = true;
   document.getElementById("validar-guardar").disabled = true;
+}
+
+function sesionesAgendadasError(status, body){
+
+  var mensaje;
+
+  if (status === 403) {
+    mensaje = (body.message || 'No tiene permiso para agendar citas de este doctor.') +
+      ' Solo puede programar citas en su propia agenda: cierre esta ventana y seleccione su nombre en «Ver agenda de».';
+  } else if (status === 422) {
+    var errores = body.errors ? Object.values(body.errors).flat() : [];
+    mensaje = errores.length ? errores[0] : (body.message || 'Los datos capturados no son válidos.');
+  } else if (status === 401 || status === 419) {
+    mensaje = 'Su sesión expiró. Recargue la página (F5) e intente de nuevo.';
+  } else {
+    mensaje = 'Ocurrió un error al agendar las citas. Intente de nuevo; si persiste, avise a soporte.';
+  }
+
+  var divAlert = document.getElementById("userAlertNuevas");
+
+  divAlert.innerHTML = '<div class="alert alert-danger" role="alert"><h5 class="mb-1"><i class="fas fa-exclamation-triangle"></i> No se pudieron agendar las citas</h5><p class="mb-0"></p></div>';
+  divAlert.querySelector('p').textContent = mensaje; 
 }
 
 function eliminarSesionObjeto(indiceArreglo){
