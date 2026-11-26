@@ -5,15 +5,13 @@
     <title>Receta Médica</title>
 
     <style>
+        @page { margin: {{ (int) ($margenTop ?? 200) }}px 49px 60px 49px; }
         body {
             font-family: DejaVu Sans, sans-serif;
             font-size: 16px;
-            /* dinamico: viene del editor, para cuadrar con la hoja membretada */
-            margin-top: {{ $margenTop ?? 200 }}px;
+            margin: 0;
         }
-        .header-table { width: 100%; }
-        .header-table td { padding: 2px; }
-        .right { text-align: right; }
+        .campo-cab { position: absolute; white-space: nowrap; font-size: 19px; }
         .rx { margin-top: 20px; font-weight: bold; font-size: 56px; }
         .contenido-editable p { margin: 6px 0; }
         .contenido-editable ul,
@@ -22,26 +20,25 @@
   </head>
   <body>
 
-    <table class="header-table" style="font-size: 19px;">
-        <tr>
-            <td>
-              <b><i>
-                {{ $cita->getPaciente->nombre_s ?? '' }}
-                {{ $cita->getPaciente->apellido_paterno ?? '' }}
-                {{ $cita->getPaciente->apellido_materno ?? '' }}</i>
-              </b>
-            </td>
-            <td class="right"><i>{{ \Carbon\Carbon::parse($cita->fecha)->format('d/M/y') }}</i></td>
-        </tr>
-        <tr>
-            <td>{{ $cita->getPaciente->fecha_nacimiento ?? '' }}</td>
-            <td class="right">
-                @if(!empty($cita->getPaciente->fecha_nacimiento))
-                    {{ \Carbon\Carbon::parse($cita->getPaciente->fecha_nacimiento)->age }} años
-                @endif
-            </td>
-        </tr>
-    </table>
+    @php
+      $mLat = 49;                         
+      $mTop = (int) ($margenTop ?? 200);  
+      $pac  = $cita->getPaciente;
+      $nombreCompleto = trim(($pac->nombre_s ?? '') . ' ' . ($pac->apellido_paterno ?? '') . ' ' . ($pac->apellido_materno ?? ''));
+      $tamNombre = mb_strlen($nombreCompleto) > 36 ? 15 : 19;
+      $p = fn($campo) => 'left:' . ($pos[$campo]['x'] - $mLat) . 'px; top:' . ($pos[$campo]['y'] - $mTop) . 'px;';
+    @endphp
+
+    <div class="campo-cab" style="{{ $p('nombre') }} font-size: {{ $tamNombre }}px;"><b><i>{{ $nombreCompleto }}</i></b></div>
+    <div class="campo-cab" style="{{ $p('fecha_nac') }}">{{ \Carbon\Carbon::parse($pac->fecha_nacimiento)->format('d/M/y') ?? '' }}</div>
+    <div class="campo-cab" style="{{ $p('edad') }}">
+      @if(!empty($pac->fecha_nacimiento))
+        {{ \Carbon\Carbon::parse($pac->fecha_nacimiento)->age }} años
+      @endif
+    </div>
+    <div class="campo-cab" style="{{ $p('fecha_cita') }}"><i>{{ \Carbon\Carbon::parse($cita->fecha)->format('d/M/y') }}</i></div>
+    
+    <div style="height: 72px;"></div>
 
     <div class="rx">Rx</div>
 

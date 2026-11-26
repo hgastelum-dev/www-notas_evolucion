@@ -21,17 +21,23 @@
         box-shadow: 0 0 6px rgba(0,0,0,.35);
         overflow: hidden;
     }
-    .preview-carta-contenido {
-        position: absolute;
-        left: 24px;
-        right: 24px;
-        font-size: 11px;
-        line-height: 1.35;
-        color: #212529;
+    .preview-hoja {
+        position: absolute; top: 0; left: 0;
+        width: 816px; height: 1056px;     
+        transform: scale(0.490196);        
+        transform-origin: top left;
+        box-sizing: border-box;
+        padding: 200px 49px 0 49px;       
+        font-family: "DejaVu Sans", Verdana, sans-serif;
+        font-size: 16px;
+        line-height: 1.5375;              
+        color: #000; text-align: left;
     }
-    .preview-carta-contenido p { margin: 3px 0; }
-    .preview-carta-contenido ul,
-    .preview-carta-contenido ol { margin: 2px 0 6px 18px; }
+    .preview-hoja .campo-cab { position: absolute; white-space: nowrap; font-size: 19px; }
+    .preview-hoja .rx { margin-top: 20px; font-weight: bold; font-size: 56px; }
+    .preview-hoja .contenido-editable p { margin: 6px 0; }
+    .preview-hoja .contenido-editable ul,
+    .preview-hoja .contenido-editable ol { margin: 4px 0 10px 24px; padding-left: 40px; }
     .preview-carta-label {
         text-align: center;
         font-size: 12px;
@@ -172,6 +178,34 @@
                 </small>
               </div>
 
+              <div class="card card-body bg-light mb-3">
+                <label class="mb-1"><b><i class="fas fa-arrows-alt"></i> Posición de los datos del paciente</b></label>
+                <small class="text-muted mb-2">◄ ► mueven en horizontal y ▲ ▼ en vertical. Un botón mueve 1 px; el doble, 5 px.</small>
+
+                @foreach(['nombre' => 'Nombre', 'fecha_nac' => 'Fecha de nacimiento', 'edad' => 'Edad', 'fecha_cita' => 'Fecha de la cita'] as $campo => $etiqueta)
+                  <div class="d-flex align-items-center flex-wrap mb-2" style="gap:4px;">
+                    <b style="width:150px;">{{ $etiqueta }}</b>
+
+                    @foreach([['x', -5, '◄◄'], ['x', -1, '◄'], ['x', 1, '►'], ['x', 5, '►►']] as $b)
+                      <button type="button" class="btn btn-outline-secondary btn-sm btn-pos" data-campo="{{ $campo }}" data-eje="{{ $b[0] }}" data-delta="{{ $b[1] }}">{{ $b[2] }}</button>
+                    @endforeach
+
+                    <span class="mx-2 text-muted">|</span>
+
+                    @foreach([['y', -5, '▲▲'], ['y', -1, '▲'], ['y', 1, '▼'], ['y', 5, '▼▼']] as $b)
+                      <button type="button" class="btn btn-outline-secondary btn-sm btn-pos" data-campo="{{ $campo }}" data-eje="{{ $b[0] }}" data-delta="{{ $b[1] }}">{{ $b[2] }}</button>
+                    @endforeach
+
+                    <small class="text-muted ml-2">x=<span id="pos-val-{{ $campo }}-x">0</span> y=<span id="pos-val-{{ $campo }}-y">0</span></small>
+
+                    <input type="hidden" class="pos-receta" data-campo="{{ $campo }}" data-eje="x" value="0">
+                    <input type="hidden" class="pos-receta" data-campo="{{ $campo }}" data-eje="y" value="0">
+                  </div>
+                @endforeach
+
+                <div><button type="button" class="btn btn-outline-secondary btn-sm" id="btn-pos-reset"><i class="fas fa-undo"></i> Valores originales</button></div>
+              </div>
+
               <div class="row">
                   <div class="col-md-7">
                       <div id="quill-toolbar-receta">
@@ -193,7 +227,24 @@
                   <div class="col-md-5">
                       <div class="preview-carta-wrapper">
                           <div class="preview-carta-pagina">
-                              <div id="preview-carta-contenido" class="preview-carta-contenido"></div>
+                            <div id="preview-hoja" class="preview-hoja">
+                            @php
+                              $pacReceta = $cita->getPaciente;
+                              $nombreReceta = trim(($pacReceta->nombre_s ?? '') . ' ' . ($pacReceta->apellido_paterno ?? '') . ' ' . ($pacReceta->apellido_materno ?? ''));
+                              $tamNombreReceta = mb_strlen($nombreReceta) > 36 ? 15 : 19;
+                            @endphp
+                            <div class="campo-cab" id="pv-nombre" style="font-size: {{ $tamNombreReceta }}px;"><b><i>{{ $nombreReceta }}</i></b></div>
+                            <div class="campo-cab" id="pv-fecha_nac">{{ \Carbon\Carbon::parse($pacReceta->fecha_nacimiento)->format('d/M/y') ?? '' }}</div>
+                            <div class="campo-cab" id="pv-edad">
+                              @if(!empty($pacReceta->fecha_nacimiento))
+                                {{ \Carbon\Carbon::parse($pacReceta->fecha_nacimiento)->age }} años
+                              @endif
+                            </div>
+                            <div class="campo-cab" id="pv-fecha_cita"><i>{{ \Carbon\Carbon::parse($cita->fecha)->format('d/M/y') }}</i></div>
+                            <div style="height: 72px;"></div>
+                            <div class="rx">Rx</div>
+                            <div id="preview-carta-contenido" class="contenido-editable"></div>
+                            </div>
                           </div>
                       </div>
                       <div class="preview-carta-label">Vista previa (hoja carta a escala)</div>
@@ -216,6 +267,10 @@
       <form id="form-receta-editor" method="POST" action="{{ route('receta.generar.pdf') }}" target="iframe-receta" style="display:none;">
         @csrf
         <input type="hidden" name="cita_id" value="{{ $cita->id }}">
+        @foreach(['nombre', 'fecha_nac', 'edad', 'fecha_cita'] as $campo)
+          <input type="hidden" name="pos[{{ $campo }}][x]" id="form-pos-{{ $campo }}-x">
+          <input type="hidden" name="pos[{{ $campo }}][y]" id="form-pos-{{ $campo }}-y">
+        @endforeach
         <input type="hidden" name="margin_top" id="input-margin-top">
         <textarea name="contenido_html" id="input-contenido-receta"></textarea>
       </form>
@@ -515,13 +570,91 @@
     // escala usada en el preview: 400px de ancho representan 8.5in (=816px a 96dpi)
     var ESCALA_PREVIEW_CARTA = 400 / 816;
 
+    var LS_KEY_POS_RECETA = 'receta_pos_cabecera';
+    var CAMPOS_CABECERA = ['nombre', 'fecha_nac', 'edad', 'fecha_cita'];
+
+    var POS_DEFAULT_RECETA = {
+      nombre:     { x: 53,  y: 204 },
+      fecha_nac:  { x: 53,  y: 239 },
+      edad:       { x: 688, y: 239 },
+      fecha_cita: { x: 665, y: 204 }
+    };
+
+    function inputPos(campo, eje){
+      return document.querySelector('.pos-receta[data-campo="' + campo + '"][data-eje="' + eje + '"]');
+    }
+
+    function posicionesGuardadas(){
+      var pos = JSON.parse(JSON.stringify(POS_DEFAULT_RECETA));
+      try {
+        var g = JSON.parse(localStorage.getItem(LS_KEY_POS_RECETA) || 'null');
+        if (g) {
+          CAMPOS_CABECERA.forEach(function(c){
+            if (g[c] && isFinite(parseInt(g[c].x, 10)) && isFinite(parseInt(g[c].y, 10))) {
+              pos[c] = { x: parseInt(g[c].x, 10), y: parseInt(g[c].y, 10) };
+            }
+          });
+        }
+      } catch (e) {}
+      return pos;
+    }
+
+    function cargarPosiciones(pos){
+      CAMPOS_CABECERA.forEach(function(c){
+        inputPos(c, 'x').value = pos[c].x;
+        inputPos(c, 'y').value = pos[c].y;
+      });
+    }
+
+    function leerPosiciones(){
+      var pos = {};
+      CAMPOS_CABECERA.forEach(function(c){
+        pos[c] = {
+          x: parseInt(inputPos(c, 'x').value || 0, 10),
+          y: parseInt(inputPos(c, 'y').value || 0, 10)
+        };
+      });
+      return pos;
+    }
+
+    document.querySelectorAll('.btn-pos').forEach(function(b){
+      b.addEventListener('click', function(){
+        var inp = inputPos(b.dataset.campo, b.dataset.eje);
+        var max = b.dataset.eje === 'x' ? 816 : 1056;
+        var v = parseInt(inp.value || 0, 10) + parseInt(b.dataset.delta, 10);
+        inp.value = Math.max(0, Math.min(max, v));
+        actualizarPreviewReceta();
+      });
+    });
+
+    document.getElementById('btn-pos-reset').addEventListener('click', function(){
+      cargarPosiciones(POS_DEFAULT_RECETA);
+      actualizarPreviewReceta();
+    });
+
+    function htmlReceta(){
+      return quillReceta.getSemanticHTML()
+        .replace(/&nbsp;/g, ' ')             
+        .replace(/<p><\/p>/g, '<p><br></p>');
+    }
+
     function actualizarPreviewReceta(){
+        var hoja = document.getElementById('preview-hoja');
         var contenedor = document.getElementById('preview-carta-contenido');
-        if (!contenedor || !quillReceta) return;
+        if (!hoja || !contenedor || !quillReceta) return;
 
         var margenPx = parseInt(document.getElementById('margen-top-receta').value || 0, 10);
-        contenedor.style.top = Math.round(margenPx * ESCALA_PREVIEW_CARTA) + 'px';
-        contenedor.innerHTML = quillReceta.root.innerHTML;
+        hoja.style.paddingTop = margenPx + 'px';
+        contenedor.innerHTML = htmlReceta();
+
+        var pos = leerPosiciones();
+        CAMPOS_CABECERA.forEach(function(c){
+          var el = document.getElementById('pv-' + c);
+          el.style.left = pos[c].x + 'px';
+          el.style.top  = pos[c].y + 'px';
+          document.getElementById('pos-val-' + c + '-x').textContent = pos[c].x;
+          document.getElementById('pos-val-' + c + '-y').textContent = pos[c].y;
+        });
     }
 
     function margenTopGuardado(){
@@ -545,6 +678,7 @@
 
     document.getElementById('btn-margen-guardar-default').addEventListener('click', function(){
       localStorage.setItem(LS_KEY_MARGEN_RECETA, document.getElementById('margen-top-receta').value);
+      localStorage.setItem(LS_KEY_POS_RECETA, JSON.stringify(leerPosiciones()));
 
       var msg = document.getElementById('margen-guardado-msg');
       msg.style.display = 'inline';
@@ -554,25 +688,32 @@
     function abrirReceta(citaId){
       var editor = inicializarQuillReceta();
 
-      editor.root.innerHTML = contenidoOriginalReceta();
+      editor.clipboard.dangerouslyPasteHTML(contenidoOriginalReceta());
       document.getElementById('margen-top-receta').value = margenTopGuardado();
+      cargarPosiciones(posicionesGuardadas());
       actualizarPreviewReceta();
       $('#modal-receta-editor').modal('show');
     }
 
     document.getElementById('btn-restaurar-receta').addEventListener('click', function(){
-      quillReceta.root.innerHTML = contenidoOriginalReceta();
+      quillReceta.clipboard.dangerouslyPasteHTML(contenidoOriginalReceta());
       document.getElementById('margen-top-receta').value = margenTopGuardado();
+      cargarPosiciones(posicionesGuardadas());
       actualizarPreviewReceta();
     });
 
     document.getElementById('btn-generar-pdf-receta').addEventListener('click', function(){
-      document.getElementById('input-contenido-receta').value = quillReceta.root.innerHTML;
+      document.getElementById('input-contenido-receta').value = htmlReceta();
       document.getElementById('input-margin-top').value = document.getElementById('margen-top-receta').value;
 
       $('#modal-receta-editor').modal('hide');
       $('#modal-receta').modal('show');
 
+      var pos = leerPosiciones();
+      CAMPOS_CABECERA.forEach(function(c){
+        document.getElementById('form-pos-' + c + '-x').value = pos[c].x;
+        document.getElementById('form-pos-' + c + '-y').value = pos[c].y;
+      });
       document.getElementById('form-receta-editor').submit();
     });
   </script>

@@ -843,6 +843,9 @@ class CitaController extends Controller {
       // que tan abajo empieza el texto, para cuadrar con la hoja
       // membretada. 0-600px de rango razonable, nunca negativo...
       'margin_top' => 'nullable|integer|min:0|max:600',
+      'pos'     => 'nullable|array',
+      'pos.*.x' => 'nullable|integer|min:0|max:816',
+      'pos.*.y' => 'nullable|integer|min:0|max:1056',
     ]);
 
     $cita = CitaPaciente::with(['getPaciente'])->findOrFail($validated['cita_id']);
@@ -851,10 +854,21 @@ class CitaController extends Controller {
 
     // whitelist de tags permitidos que quill puede generar, evita que se
     // cuele markup arbitrario en el PDF...
-    $contenidoLimpio = strip_tags(
-      $validated['contenido_html'],
-      '<p><br><strong><b><em><i><u><s><ul><ol><li><span><h1><h2><h3><blockquote>'
-    );
+    $contenidoLimpio = $this->limpiarHtmlReceta($validated['contenido_html']);
+
+    $defaults = [
+      'nombre'     => ['x' => 53,  'y' => 204],
+      'fecha_nac'  => ['x' => 53,  'y' => 239],
+      'edad'       => ['x' => 688, 'y' => 239],
+      'fecha_cita' => ['x' => 665, 'y' => 204],
+    ];
+
+    $pos = $defaults;
+    
+    foreach ($defaults as $campo => $xy) {
+      $pos[$campo]['x'] = (int) (data_get($validated, "pos.$campo.x") ?? $xy['x']);
+      $pos[$campo]['y'] = (int) (data_get($validated, "pos.$campo.y") ?? $xy['y']);
+    }
 
     $pdf = Pdf::loadView('pdf.receta_editable', [
       'cita' => $cita,
@@ -862,8 +876,32 @@ class CitaController extends Controller {
       // 200 = el mismo valor fijo en pdf.receta, si no llega
       // nada valido desde el front, se cae a ese default...
       'margenTop' => $validated['margin_top'] ?? 200,
+      'pos' => $pos,
     ])->setPaper('letter', 'portrait');
 
     return $pdf->stream('receta.pdf');
+  }
+
+  private function limpiarHtmlReceta(string $html): string {
+
+    $html = strip_tags($html, '<p><br><strong><b><em><i><u><s><ul><ol><li><span><h1><h2><h3><blockquote>');
+
+    libxml_use_internal_errors(true);
+    $dom = new \DOMDocument();
+    $dom->loadHTML('<?xml encoding="utf-8" ?><div id="root">' . $html . '</div>');
+    $root = $dom->getElementById('root');  
+    $xpath = new \DOMXPath($dom);
+
+    foreach ($xpath->query('.//*[@*]', $root) as $nodo) {
+      foreach (iterator_to_array($nodo->attributes) as $attr) {
+        $nodo->removeAttribute($attr->name);
+      }
+    }
+
+    $limpio = '';
+    foreach ($root->childNodes as $hijo) { $limpio .= $dom->saveHTML($hijo); }
+    libxml_clear_errors();
+
+    return $limpio;
   }
 }
