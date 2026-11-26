@@ -411,7 +411,7 @@
         </div>
         <div class="col-sm-2">
           <h6 class="font-weight-bold">
-            <i class="fas fa-check-circle text-primary d-none"></i> Au:
+            <i class="fas fa-check-circle text-primary d-none"></i> AU:
           </h6>
           <input type="text" class="form-control border border-info rounded-pill" onkeyup="resaltarInput(this)" id="au" name="au" value="@if($cita->getObjetivo) {{ $cita->getObjetivo->au }} @endif">
         </div>
@@ -551,6 +551,16 @@
               <label class="form-check-label" for="pcr_cmv_pos">Positivo</label>
             </div>
           </div>
+        </div>
+      </div>
+
+      <br>
+      <div class="row g-3">
+        <div class="col-sm-2">
+          <h6 class="font-weight-bold" title="Antígeno prostático específico">
+            <i class="fas fa-check-circle text-primary d-none"></i> APE:
+          </h6>
+          <input type="text" class="form-control border border-info rounded-pill" onkeyup="resaltarInput(this)" id="ape" name="ape" value="@if($cita->getObjetivo) {{ $cita->getObjetivo->ape }} @endif">
         </div>
       </div>
 

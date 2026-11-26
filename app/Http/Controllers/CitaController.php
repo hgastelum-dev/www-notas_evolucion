@@ -522,6 +522,7 @@ class CitaController extends Controller {
       $citaObjetivo->vit_d_serica = $request->vit_d_serica;
       $citaObjetivo->bnp = $request->bnp;
       $citaObjetivo->ca_125 = $request->ca_125;
+      $citaObjetivo->ape = $request->ape; 
       $citaObjetivo->fk = $request->fk;
       $citaObjetivo->pcr_cmv = $request->pcr_cmv;
       $citaObjetivo->exploracion_fisica = $request->exploracion_fisica;
