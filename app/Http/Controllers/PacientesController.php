@@ -79,7 +79,7 @@ class PacientesController extends Controller
 
     public function getViewPacientes(){
 
-        $pacientes = Paciente::select('id', 'numero_expediente','nombre_s','apellido_paterno', 'apellido_materno', 'email')->get();
+        $pacientes = Paciente::select('id', 'numero_expediente','nombre_s','apellido_paterno', 'apellido_materno', 'email', 'origen')->get();
 
         return view('pacientes.listado', compact(['pacientes']));
     }

@@ -35,6 +35,7 @@
           <thead>
             <tr>
               <th>Num. exp.</th>
+              <th>Prov.</th>
               <th>Nombre completo</th>
               <th>Correo electronico</th>
               <th></th>
@@ -45,6 +46,9 @@
               <tr>
                 <td>
                   <b>{{ $paciente->numero_expediente }}</b>
+                </td>
+                <td class="bg-info text-center text-white" style="color: white !important;">
+                  <b>{{ $paciente->origen }}</b>
                 </td>
                 <td>{{ $paciente->nombre_s }} {{ $paciente->apellido_paterno }} {{ $paciente->apellido_materno }}</td>
                 <td>{{ $paciente->email }}</td>
