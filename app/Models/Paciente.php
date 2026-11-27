@@ -16,13 +16,14 @@ class Paciente extends Model
         return $this->hasMany('App\Models\CitaPaciente', 'paciente_id');
     }
 
-    public function citasConcluidasAnteriores($fechaCita, $horaCita = null)
+    public function citasConcluidasAnteriores($fechaCita, $horaCita = null, $doctorId)
     {
         $fechaHoraLimite = $horaCita
             ? $fechaCita . ' ' . $horaCita
             : $fechaCita . ' 23:59:59'; // fallback si solo mandan fecha
 
         return $this->getCitas()
+            ->where('doctor_id', $doctorId)
             ->where('cita_estado_id', 4)
             ->whereRaw("CONCAT(fecha, ' ', hora_inicio) < ?", [$fechaHoraLimite])
             ->orderByRaw("CONCAT(fecha, ' ', hora_inicio) DESC");
