@@ -116,7 +116,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         var divAlert = document.getElementById("userAlertCambio");
 
-        pacienteCambio.innerHTML = info.event.title;
+        pacienteCambio.textContent = info.event.title;
         divAlert.innerHTML = "";
 
         idSesionCambio.value = info.event.extendedProps.sesionId;
@@ -255,6 +255,9 @@ document.getElementById("ajuste-sesion-boton").addEventListener("click", functio
         return false;
     }
 
+    if (document.getElementById("statusSesionId").value === '3' &&
+    !confirm('Cancelar la cita borra lo capturado en su nota de evolución y los PDF. No se puede deshacer. ¿Continuar?')) { return; }
+
     var url = '/cita/update';
     const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
@@ -268,14 +271,16 @@ document.getElementById("ajuste-sesion-boton").addEventListener("click", functio
     };
 
     fetch(url, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers:{
-          'Content-Type': 'application/json'
-        }
-      }).then(res => res.json())
-      .catch(error => console.error('Error: ', error))
-      .then(response => sesionActualizada(response) );    
+      method: 'POST',
+      body: JSON.stringify(data),
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
+    })
+    .then(function(res){ return res.json().then(function(b){ return { ok: res.ok, b: b }; }); })
+    .then(function(r){
+      if (r.ok) { sesionActualizada(r.b); }
+      else { Swal.fire({ icon: 'error', title: 'No se pudo guardar', text: r.b.message || 'Error inesperado. Recargue la página e intente de nuevo.' }); }
+    })
+    .catch(function(){ Swal.fire({ icon: 'error', title: 'Error', text: 'No hay conexión o la sesión expiró. Recargue la página.' }); });
 });
 
 function sesionActualizada(response){
@@ -607,26 +612,23 @@ function eliminarSesionObjeto(indiceArreglo){
 
 document.getElementById("eliminar-sesion-db").addEventListener("click", function(){
 
-  idSesionCambio = document.getElementById("idSesionCambio").value;
+  if (!confirm('¿Eliminar la cita? Se borrará también lo capturado en su nota de evolución y los PDF adjuntos. No se puede deshacer.')) { return; }
 
-  var url = '/cita/delete';
+  var idSesionCambio = document.getElementById("idSesionCambio").value;
   const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-  
-  var data = { sesionId: idSesionCambio, _token: token };
 
-  fetch(url, {
-        method: 'POST',
-        body: JSON.stringify(data),
-        headers:{
-          'Content-Type': 'application/json'
-        }
-      })
-      .then(res => res.json())
-      .catch(error => console.error('Error: ', error))
-      .then(function(response){
-        calendar.refetchEvents()
-        alert(response.mensaje)
-      } );
+  fetch('/cita/delete', {
+    method: 'POST',
+    body: JSON.stringify({ sesionId: idSesionCambio, _token: token }),
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
+  })
+  .then(function(res){ return res.json().then(function(b){ return { ok: res.ok, b: b }; }); })
+  .then(function(r){
+    if (!r.ok) { alert(r.b.message || 'No se pudo eliminar la cita. Recargue la página e intente de nuevo.'); return; }
+    calendar.refetchEvents();
+    if (r.b.icono === 'success') { sesionEliminada(); } else { alert(r.b.mensaje); }
+  })
+  .catch(function(){ alert('No hay conexión o la sesión expiró. Recargue la página.'); });
 });
 
 function sesionEliminada(){

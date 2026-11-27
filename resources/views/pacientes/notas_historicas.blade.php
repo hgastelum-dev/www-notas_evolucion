@@ -366,6 +366,17 @@
     </tr>
   </thead>
   <tbody>
+    @php
+      $camposObjetivo = [
+        'TA' => 'obj_ta', 'FC' => 'obj_fc', 'FR' => 'obj_fr', 'Temp' => 'obj_temp', 'Talla' => 'obj_talla', 'Peso' => 'obj_peso',
+        'IMC' => 'obj_imc', 'SatO2' => 'obj_sat_o2', 'Hb' => 'obj_hb', 'Hto' => 'obj_hto', 'Vcm' => 'obj_vcm', 'Hcm' => 'obj_hcm',
+        'Erit. hipoc. %' => 'obj_porcentaje_eritrocitos_hipocromicos', 'Plaq' => 'obj_plaq', 'Leuc' => 'obj_leuc', 'Cr' => 'obj_cr', 'CKD-EPI' => 'obj_ckdepi', 'Bun' => 'obj_bun',
+        'G' => 'obj_g', 'Hba1c %' => 'obj_hba1c_porcentaje', 'Insulina sérica' => 'obj_insulina_serica', 'HOMA' => 'obj_homa', 'Au' => 'obj_au', 'Na' => 'obj_na',
+        'K' => 'obj_k', 'Cl' => 'obj_cl', 'Ca' => 'obj_ca', 'P' => 'obj_p', 'Mg' => 'obj_mg', 'Alb' => 'obj_alb',
+        'Col' => 'obj_col', 'Tgs' => 'obj_tgs', 'HDL Col' => 'obj_hdl_col', 'LDL Col' => 'obj_ldl_col', 'Ego' => 'obj_ego', 'AlbU/CrU' => 'obj_albu_cru',
+      ];
+    @endphp
+
     @foreach($notasHistoricas as $notaHistorica)
       <tr>
         <td class="text-center text-primary"><b>{{ $notaHistorica->fecha }}</b></td>
@@ -403,58 +414,22 @@
             </div>
             <div class="modal-body">
               <div class="row">
-                <div class="col-2"><b>TA:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>FC:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>FR:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Temp:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Talla:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Peso:</b> {{ $notaHistorica->obj_ta }}</div>
+                @foreach($camposObjetivo as $etiqueta => $columna)
+                  @php
+                    $valor = $notaHistorica->{$columna};
+                    if ($columna === 'obj_ta' && $notaHistorica->obj_ta2 !== null && $notaHistorica->obj_ta2 !== '') {
+                      $valor .= '/' . $notaHistorica->obj_ta2;
+                    }
+                  @endphp
+                  <div class="col-2 mb-3"><b>{{ $etiqueta }}:</b> {{ ($valor !== null && $valor !== '') ? $valor : '—' }}</div>
+                @endforeach
               </div>
-              <br>
-              <div class="row">
-                <div class="col-2"><b>IMC:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>SatO2:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Hb:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Hto:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Vcm:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Hcm:</b> {{ $notaHistorica->obj_ta }}</div>
-              </div>
-              <br>
-              <div class="row">
-                <div class="col-2"><b>Erit. hipoc. %:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Plaq:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Leuc:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Cr:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>CKD-EPI:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Bun:</b> {{ $notaHistorica->obj_ta }}</div>
-              </div>
-              <br>
-              <div class="row">
-                <div class="col-2"><b>G:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Hba1c %:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Insulina serica:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>HOMA:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Au:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Na:</b> {{ $notaHistorica->obj_ta }}</div>
-              </div>
-              <br>
-              <div class="row">
-                <div class="col-2"><b>K:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Cl:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Ca:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>P:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Mg:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Alb:</b> {{ $notaHistorica->obj_ta }}</div>
-              </div>
-              <br>
-              <div class="row">
-                <div class="col-2"><b>Col:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Tgs:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>HDL Col:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>LDL Col:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>Ego:</b> {{ $notaHistorica->obj_ta }}</div>
-                <div class="col-2"><b>AlbU/CrU:</b> {{ $notaHistorica->obj_ta }}</div>
-              </div>
+
+              @if(!empty($notaHistorica->obj_exploracion_fisica))
+                <hr>
+                <b>Exploración física:</b>
+                <div>{!! nl2br(e($notaHistorica->obj_exploracion_fisica)) !!}</div>
+              @endif
             </div>
           </div>
         </div>
@@ -476,7 +451,7 @@
                 <li class="list-group-item d-flex justify-content-between align-items-center">
                   {{ $planHist->plan }}
                   <span class="badge badge-primary badge-pill">
-                    {{ $planHist->getTipoPlan->tipo_plan }}
+                    <x-tipo-plan :nombre="$planHist->getTipoPlan->tipo_plan" />
                   </span>
                 </li>
 
@@ -484,8 +459,7 @@
               </ul>
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-              <button type="button" class="btn btn-primary">Save changes</button>
+              <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
             </div>
           </div>
         </div>
@@ -581,12 +555,12 @@
 
      var option = document.createElement("option");
      option.value = '1'
-     option.text = "Diagnostico nefrolofico";
+     option.text = "Diagnóstico nefrológico";
      newInputEvid.add(option);
 
      var option = document.createElement("option");
      option.value = '2'
-     option.text = "Diagnostico CIE-10";
+     option.text = "Diagnóstico CIE";  
      newInputEvid.add(option);
 
      var option = document.createElement("option");

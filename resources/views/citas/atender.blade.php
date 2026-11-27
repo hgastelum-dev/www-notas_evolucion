@@ -171,7 +171,7 @@
                                   <h5><b><span class="badge badge-success">Planeaci&oacute;n</span></b></h5>
                                   @forelse($citaPrevia->getPlaneacion->sortBy(fn($p) => $p->getTipoPlan->tipo_plan) as $plan)
                                       <p>
-                                          - <b>{{ $plan->getTipoPlan->tipo_plan }}</b>: {{ $plan->plan }}
+                                          - <b><x-tipo-plan :nombre="$plan->getTipoPlan->tipo_plan" /></b>: {{ $plan->plan }}
                                           @if(count($plan->getTipoPlanAnidado) > 0)
                                               <div class="text-dark ml-3">
                                                   @foreach($plan->getTipoPlanAnidado as $planAnidadoPrevio)

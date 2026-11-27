@@ -81,7 +81,7 @@ class CitaController extends Controller {
           </div>';
       }
 
-      $request->session()->flash('userAlerts', ['titulo' => 'Notificacion:', 'mensaje' => 'Tiene citas programadas del paciente <b>' . $cita->getPaciente->nombre_s . '</b> que se encuentran pendientes de Concluir.', 'icono' => $citasListado]);
+      $request->session()->flash('userAlerts', ['titulo' => 'Notificacion:', 'mensaje' => 'Tiene citas programadas del paciente <b>' . e($cita->getPaciente->nombre_s) . '</b> que se encuentran pendientes de Concluir.', 'icono' => $citasListado]);
             
       return redirect('/agenda');
     }
@@ -314,7 +314,7 @@ class CitaController extends Controller {
         
     if($totalHist < 1 && count($planeacion) < 1 && $cita->id == $primeraCita->id && $cita->user_id == 0){
 
-      $request->session()->flash('CitaInicialOpciones', ['titulo' => $cita->id, 'mensaje' => 'El paciente <b>' . $cita->getPaciente->nombre_s . ' ' . $cita->getPaciente->apellido_paterno . ' ' . $cita->getPaciente->apellido_materno . '</b> no cuenta con registros en su <b class="text-danger">Plan inicial</b> o <b class="text-danger">Historial de notas de evolucion</b>', 'icono' => 'info']);
+      $request->session()->flash('CitaInicialOpciones', ['titulo' => $cita->id, 'mensaje' => 'El paciente <b>' . e($cita->getPaciente->nombre_s) . ' ' . e($cita->getPaciente->apellido_paterno) . ' ' . e($cita->getPaciente->apellido_materno) . '</b> no cuenta con registros en su <b class="text-danger">Plan inicial</b> o <b class="text-danger">Historial de notas de evolucion</b>', 'icono' => 'info']);
 
       return redirect('/agenda');
 
@@ -574,6 +574,7 @@ class CitaController extends Controller {
       $citaObjetivo->vit_d_serica = $request->vit_d_serica;
       $citaObjetivo->bnp = $request->bnp;
       $citaObjetivo->ca_125 = $request->ca_125;
+      $citaObjetivo->ape = $request->ape;
       $citaObjetivo->fk = $request->fk;
       $citaObjetivo->pcr_cmv = $request->pcr_cmv;
       $citaObjetivo->exploracion_fisica = $request->exploracion_fisica;

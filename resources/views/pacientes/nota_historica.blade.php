@@ -315,9 +315,9 @@
 	      				<option value="">Seleccione una opcion</option>
 	      				@foreach($tiposPlan as $tipoPlan)
 	      					@if($tipoPlan->id == $planHist->tipo_plan_id)
-	      						<option value="{{ $tipoPlan->id }}" selected>{{ $tipoPlan->tipo_plan }}</option>
+	      						<option value="{{ $tipoPlan->id }}" selected><x-tipo-plan :nombre="$tipoPlan->tipo_plan" /></option>
 	      					@else
-	      						<option value="{{ $tipoPlan->id }}">{{ $tipoPlan->tipo_plan }}</option>
+	      						<option value="{{ $tipoPlan->id }}"><x-tipo-plan :nombre="$tipoPlan->tipo_plan" /></option>
 	      					@endif
 
 	      				@endforeach

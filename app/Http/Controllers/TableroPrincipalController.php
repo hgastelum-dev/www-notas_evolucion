@@ -114,7 +114,7 @@ class TableroPrincipalController extends Controller
         return response()->json($datos);
     }
 
-    public function getDiagnosticosCie10(Request $request){
+    /*public function getDiagnosticosCie10(Request $request){
         if (isset($request->term)) {
 
             $query = DiagnosticoCIE10::where('diagnostico', 'like', '%' . $request->term . '%')->get();
@@ -126,5 +126,25 @@ class TableroPrincipalController extends Controller
             }
             return $res;
         }
+    }*/
+
+    public function getDiagnosticosCie10(Request $request){
+
+        $term = trim((string) $request->term);
+
+        if (mb_strlen($term) < 2) {
+            return response()->json([]);
+        }
+
+        $seguro = addcslashes($term, '%_\\');
+
+        return DiagnosticoCIE10::select('letra', 'codigo', 'diagnostico')
+            ->where(function ($q) use ($seguro) {
+                $q->where('codigo', 'like', $seguro . '%')
+                  ->orWhere('diagnostico', 'like', '%' . $seguro . '%');
+            })
+            ->orderByRaw('CHAR_LENGTH(diagnostico)')
+            ->limit(30)
+            ->get();
     }
 }

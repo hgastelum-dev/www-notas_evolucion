@@ -15,7 +15,7 @@ class InsertarTiposPlaneacion extends Seeder
      */
     public function run()
     {
-        $tiposPlaneacion = ['Diagnostico nefrologico', 'Diagnostico CIE-10', 'Tratamiento'];
+        $tiposPlaneacion = ['Diagnostico nefrologico', 'Diagnostico CIE', 'Tratamiento'];
 
         foreach($tiposPlaneacion as $tipoPlan){
 

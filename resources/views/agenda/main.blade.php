@@ -465,7 +465,7 @@
               position: 'top-end',
               icon: 'error',
               title: '¡Aviso!',
-              html: `{!! session('userAlerts')['mensaje'] !!} <br><br> {!! session('userAlerts')['icono'] !!}`,
+              html: @json(session('userAlerts')['mensaje'] . '<br><br>' . session('userAlerts')['icono']),
               showConfirmButton: true,
               confirmButtonText: 'Cerrar aviso'
       });

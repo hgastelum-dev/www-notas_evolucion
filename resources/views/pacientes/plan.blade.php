@@ -132,7 +132,7 @@
               <select class="form-control border border-info rounded" id="tipo_plan_id" name="tipo_plan_id" onchange="obtenerCie10(this.value)" required>
                 <option value="">Seleccione una opci&oacute;n</option>
                 @foreach($tiposPlaneacion as $tipoPlaneacion)
-                  <option value="{{ $tipoPlaneacion->id }}">{{ $tipoPlaneacion->tipo_plan }}</option>
+                  <option value="{{ $tipoPlaneacion->id }}"><x-tipo-plan :nombre="$tipoPlaneacion->tipo_plan" /></option>
                 @endforeach
               </select>
             </div>
@@ -165,7 +165,7 @@
 
           <tr class="plan-group-header">
             <th colspan="4">
-              <span class="badge badge-primary plan-group-titulo">{{ $key }}s</span>
+              <span class="badge badge-primary plan-group-titulo"><x-tipo-plan :nombre="$key" />s</span>
             </th>
           </tr>
 
@@ -234,7 +234,7 @@
                   @endif
                   <div class="modal-body">
                     <h5>
-                      <span class="badge badge-info">{{ $plan->getTipoPlan->tipo_plan }}:</span>
+                      <span class="badge badge-info"><x-tipo-plan :nombre="$plan->getTipoPlan->tipo_plan" />:</span>
                       {{ $plan->plan }}
                     </h5>
                     <hr>
@@ -379,8 +379,8 @@
                 x.add(option);
               for(var i = 0; i < data.length; i++){
                 var option = document.createElement("option");
-                option.value = data[i].letra + ' - ' + data[i].codigo + ' - ' + data[i].diagnostico;
-                option.text = data[i].letra + ' - ' + data[i].codigo + ' - ' + data[i].diagnostico;
+                option.value = data[i].codigo + ' - ' + data[i].diagnostico;
+                option.text  = data[i].codigo + ' - ' + data[i].diagnostico;
                 x.add(option);
               }
               $("#search-result").fadeIn();

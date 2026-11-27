@@ -209,6 +209,13 @@ class AgendaController extends Controller {
 
   public function updateCita(Request $request){
 
+    $request->validate([
+      'sesionId'   => 'required|integer|exists:citas_pacientes,id',
+      'fecha'      => 'required|date_format:Y-m-d',
+      'horaInicio' => 'required|date_format:H:i',
+      'statusId'   => 'required|integer|in:2,3,4',
+    ]);
+
     $sesion = CitaPaciente::findOrFail($request->sesionId);
     $this->assertPuedeAdministrarCita($sesion); // usa el doctor_id actual de la cita, antes de cualquier cambio
 
@@ -289,6 +296,8 @@ class AgendaController extends Controller {
 
   public function deleteCita(Request $request){
 
+    $request->validate(['sesionId' => 'required|integer|exists:citas_pacientes,id']);
+
     $sesion = CitaPaciente::findOrFail($request->sesionId);
 
     // nadie borra una cita que no le pertenece
@@ -318,7 +327,7 @@ class AgendaController extends Controller {
 
     $sesion->delete();
 
-    $userAlert = ['titulo' => '¡Aviso!', 'mensaje' => 'Cita eliminada correctamente', 'icono' => 'warning', 'operacion' => '', 'background' => ''];
+    $userAlert = ['titulo' => '¡Aviso!', 'mensaje' => 'Cita eliminada correctamente', 'icono' => 'success', 'operacion' => '', 'background' => ''];
     return $userAlert;
   }
 }

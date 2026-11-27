@@ -78,7 +78,7 @@
               <select class="form-control border border-info rounded" id="tipo_plan_id" name="tipo_plan_id" onchange="obtenerCie10(this.value)" required>
                 <option value="">Seleccione una opci&oacute;n</option>
                 @foreach($tiposPlaneacion as $tipoPlaneacion)
-                  <option value="{{ $tipoPlaneacion->id }}">{{ $tipoPlaneacion->tipo_plan }}</option>
+                  <option value="{{ $tipoPlaneacion->id }}"><x-tipo-plan :nombre="$tipoPlaneacion->tipo_plan" /></option>
                   
                 @endforeach
               </select>
@@ -234,7 +234,11 @@
                               $tamNombreReceta = mb_strlen($nombreReceta) > 36 ? 15 : 19;
                             @endphp
                             <div class="campo-cab" id="pv-nombre" style="font-size: {{ $tamNombreReceta }}px;"><b><i>{{ $nombreReceta }}</i></b></div>
-                            <div class="campo-cab" id="pv-fecha_nac">{{ \Carbon\Carbon::parse($pacReceta->fecha_nacimiento)->format('d/M/y') ?? '' }}</div>
+                            <div class="campo-cab" id="pv-fecha_nac">
+                              @if(!empty($pacReceta->fecha_nacimiento))
+                                {{ \Carbon\Carbon::parse($pacReceta->fecha_nacimiento)->format('d/M/y') }}
+                              @endif
+                            </div>
                             <div class="campo-cab" id="pv-edad">
                               @if(!empty($pacReceta->fecha_nacimiento))
                                 {{ \Carbon\Carbon::parse($pacReceta->fecha_nacimiento)->age }} años
@@ -284,7 +288,7 @@
           <tr class="text-center bg-primary text-white">
             <th colspan="4">
               <h3>
-                <span class="badge badge-info">{{ $key }}s</span>
+                <span class="badge badge-info"><x-tipo-plan :nombre="$key" />s</span>
               </h3>
             </th>        
           </tr>
@@ -349,7 +353,7 @@
                   
                   <div class="modal-body">
                     <h3>
-                      <span class="badge badge-info">{{ $plan->getTipoPlan->tipo_plan }}:</span>
+                      <span class="badge badge-info"><x-tipo-plan :nombre="$plan->getTipoPlan->tipo_plan" />:</span>
                       {{ $plan->plan }}
                     </h3>
                     <br>
@@ -499,8 +503,8 @@
                 x.add(option);
               for(var i = 0; i < data.length; i++){
                 var option = document.createElement("option");
-                option.value = data[i].letra + ' - ' + data[i].codigo + ' - ' + data[i].diagnostico;
-                option.text = data[i].letra + ' - ' + data[i].codigo + ' - ' + data[i].diagnostico;
+                option.value = data[i].codigo + ' - ' + data[i].diagnostico;
+                option.text  = data[i].codigo + ' - ' + data[i].diagnostico;
                 x.add(option);
               }
               $("#search-result").fadeIn();

@@ -1,0 +1,1 @@
+@props(['nombre']){{ ['Diagnostico nefrologico' => 'Diagnóstico nefrológico', 'Diagnostico CIE' => 'Diagnóstico CIE'][$nombre] ?? $nombre }}
