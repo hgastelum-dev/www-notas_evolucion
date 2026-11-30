@@ -706,19 +706,32 @@
       actualizarPreviewReceta();
     });
 
+    // ipad/iphone: safari no muestra controles de impresion para un PDF dentro de un iframe...
+    // ipadOS se identifica como MacIntel, por eso se revisa tambien maxTouchPoints...
+    var ES_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                 (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
     document.getElementById('btn-generar-pdf-receta').addEventListener('click', function(){
       document.getElementById('input-contenido-receta').value = htmlReceta();
       document.getElementById('input-margin-top').value = document.getElementById('margen-top-receta').value;
-
-      $('#modal-receta-editor').modal('hide');
-      $('#modal-receta').modal('show');
 
       var pos = leerPosiciones();
       CAMPOS_CABECERA.forEach(function(c){
         document.getElementById('form-pos-' + c + '-x').value = pos[c].x;
         document.getElementById('form-pos-' + c + '-y').value = pos[c].y;
       });
-      document.getElementById('form-receta-editor').submit();
+
+      var form = document.getElementById('form-receta-editor');
+      $('#modal-receta-editor').modal('hide');
+
+      if (ES_IOS) {
+        form.target = '_blank'; // pestaña nueva con el visor nativo de PDF
+      } else {
+        form.target = 'iframe-receta'; // en computadora se queda el visor dentro del modal
+        $('#modal-receta').modal('show');
+      }
+
+      form.submit();
     });
   </script>
   
